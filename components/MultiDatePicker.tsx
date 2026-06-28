@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { format } from "date-fns";
@@ -17,8 +17,37 @@ export default function MultiDatePicker({
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileDate, setMobileDate] = useState("");
   const fromDate = new Date(startDate);
   const toDate = new Date(endDate);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 640px)");
+    const onChange = () => setIsMobile(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  const selectedKeys = useMemo(
+    () => new Set(selected.map((d) => format(d, "yyyy-MM-dd"))),
+    [selected],
+  );
+
+  function addMobileDate() {
+    if (!mobileDate) return;
+    if (selectedKeys.has(mobileDate)) {
+      setMobileDate("");
+      return;
+    }
+    setSelected((prev) => [...prev, new Date(`${mobileDate}T00:00:00`)]);
+    setMobileDate("");
+  }
+
+  function removeDate(index: number) {
+    setSelected((prev) => prev.filter((_, i) => i !== index));
+  }
 
   async function save() {
     if (!name) return alert("Enter your name");
@@ -26,7 +55,7 @@ export default function MultiDatePicker({
       return alert("Select at least one date you can attend");
     setSaving(true);
     try {
-      const dates = selected.map((d) => d.toISOString().slice(0, 10));
+      const dates = selected.map((d) => format(d, "yyyy-MM-dd"));
       const res = await fetch("/api/availability", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -70,7 +99,28 @@ export default function MultiDatePicker({
         />
       </div>
 
-      <div className="rounded-xl border border-[rgb(var(--color-border))] p-3 sm:p-4 bg-[rgb(var(--color-bg))]">
+      {isMobile ? (
+        <div className="rounded-xl border border-[rgb(var(--color-border))] p-3 bg-[rgb(var(--color-bg))] space-y-3">
+          <label className="label mb-0">Pick dates (mobile)</label>
+          <div className="flex gap-2">
+            <input
+              type="date"
+              min={startDate}
+              max={endDate}
+              value={mobileDate}
+              onChange={(e) => setMobileDate(e.target.value)}
+              className="input"
+            />
+            <button type="button" className="btn btn-primary" onClick={addMobileDate}>
+              Add
+            </button>
+          </div>
+          <p className="text-xs text-[rgb(var(--color-text-secondary))]">
+            Range: {format(fromDate, "MMM d")} - {format(toDate, "MMM d")}
+          </p>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-[rgb(var(--color-border))] p-3 sm:p-4 bg-[rgb(var(--color-bg))]">
         <DayPicker
           mode="multiple"
           selected={selected}
@@ -78,7 +128,8 @@ export default function MultiDatePicker({
           fromDate={fromDate}
           toDate={toDate}
         />
-      </div>
+        </div>
+      )}
 
       <div className="rounded-xl p-3.5 bg-[rgb(var(--color-info-bg))] border border-[rgb(var(--color-info))]/20">
         <p className="text-sm text-[rgb(var(--color-info))]">
@@ -120,9 +171,17 @@ export default function MultiDatePicker({
             {selected.map((date, index) => (
               <span
                 key={index}
-                className="px-2.5 py-1 rounded-full text-xs font-medium bg-[rgb(var(--color-success-bg))] text-[rgb(var(--color-success))]"
+                className="px-2.5 py-1 rounded-full text-xs font-medium bg-[rgb(var(--color-success-bg))] text-[rgb(var(--color-success))] inline-flex items-center gap-1.5"
               >
                 {format(date, "MMM d")}
+                <button
+                  type="button"
+                  onClick={() => removeDate(index)}
+                  className="opacity-70 hover:opacity-100"
+                  aria-label={`Remove ${format(date, "MMM d")}`}
+                >
+                  ×
+                </button>
               </span>
             ))}
           </div>

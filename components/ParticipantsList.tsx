@@ -1,16 +1,5 @@
 import React from "react";
 
-const AVATARS = [
-  "from-violet-500 to-purple-600",
-  "from-emerald-500 to-teal-600",
-  "from-amber-500 to-orange-600",
-  "from-rose-500 to-pink-600",
-  "from-cyan-500 to-blue-600",
-  "from-fuchsia-500 to-pink-600",
-  "from-lime-500 to-green-600",
-  "from-sky-500 to-indigo-600",
-];
-
 export default function ParticipantsList({
   participants,
 }: {
@@ -46,18 +35,13 @@ export default function ParticipantsList({
         </div>
       ) : (
         <ul className="space-y-2">
-          {participants.map((p, idx) => (
+          {participants.map((p) => (
             <li
               key={p.id}
               className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-[rgb(var(--color-bg))] hover:bg-[rgb(var(--color-border))] transition-colors duration-150"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span
-                  className={`w-8 h-8 bg-gradient-to-br ${AVATARS[idx % AVATARS.length]} rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0`}
-                >
-                  {p.name.charAt(0).toUpperCase()}
-                </span>
-                <span className="font-medium text-[rgb(var(--color-text))] truncate">
+              <div className="min-w-0">
+                <span className="font-medium text-[rgb(var(--color-text))] truncate block">
                   {p.name}
                 </span>
               </div>
