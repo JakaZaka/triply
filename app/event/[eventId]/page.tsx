@@ -25,7 +25,7 @@ export default async function EventPage({
       <div>
         <h1 className="text-2xl font-semibold">{event.name}</h1>
         <p className="text-gray-600">
-          Mark the dates you can attend between{" "}
+          Mark one or more date ranges you can attend between{" "}
           {format(new Date(event.start_date), "MMM d, yyyy")} and{" "}
           {format(new Date(event.end_date), "MMM d, yyyy")}.
         </p>
