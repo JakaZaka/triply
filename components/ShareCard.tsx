@@ -4,14 +4,15 @@ import React, { useState } from "react";
 
 export default function ShareCard({ eventId }: { eventId: string }) {
   const [copied, setCopied] = useState(false);
-  const url =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/event/${eventId}`
-      : "";
+  const pollPath = `/event/${eventId}`;
   const resultsUrl = `/event/${eventId}/results`;
 
   async function copy() {
     try {
+      const url =
+        typeof window !== "undefined"
+          ? `${window.location.origin}${pollPath}`
+          : pollPath;
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -34,7 +35,7 @@ export default function ShareCard({ eventId }: { eventId: string }) {
               Share this poll
             </div>
             <div className="text-sm text-[rgb(var(--color-text-secondary))] truncate">
-              {url}
+              {pollPath}
             </div>
           </div>
         </div>
