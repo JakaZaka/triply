@@ -24,6 +24,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   // count availability per date
   const counts: Record<string, number> = {}
   for (const d of dates) counts[d]=0
+  const availableParticipantIdsByDate: Record<string, string[]> = {}
+  for (const d of dates) availableParticipantIdsByDate[d] = []
 
   const daysByParticipant: Record<string, number> = {}
   for (const id of participantIds) daysByParticipant[id] = 0
@@ -37,6 +39,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     for (const r of avail.data) {
       counts[r.date] = (counts[r.date]||0)+1
       daysByParticipant[r.participant_id] = (daysByParticipant[r.participant_id] || 0)+1
+      availableParticipantIdsByDate[r.date] = [
+        ...(availableParticipantIdsByDate[r.date] || []),
+        r.participant_id,
+      ]
     }
   }
 
@@ -72,5 +78,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     end_date: event.end_date,
     bestRange,
     topDates,
+    availableParticipantIdsByDate,
   })
 }
